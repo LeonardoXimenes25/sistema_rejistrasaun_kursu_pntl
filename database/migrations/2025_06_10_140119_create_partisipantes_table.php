@@ -13,12 +13,11 @@ return new class extends Migration
     {
         Schema::create('partisipantes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('kursu_id')->constrained('kursus')->onDelete('cascade');
-            $table->string('naran');
-            $table->string('diviza');
-            $table->string('unidade');
-            $table->string('departamentu');
+            $table->foreignId('kursu_id')->constrained('kursus')->onUpdate('cascade')->onDelete('cascade');
+            $table->foreignId('polisia_id')->constrained('polisias')->cascadeOnDelete();
+            $table->enum('sexu', ['M', 'F']);
             $table->timestamps();
+            $table->unique(['kursu_id', 'polisia_id']);
         });
     }
 

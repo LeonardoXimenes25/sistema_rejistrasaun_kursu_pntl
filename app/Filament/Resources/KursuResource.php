@@ -5,151 +5,132 @@ namespace App\Filament\Resources;
 use Filament\Forms;
 use Filament\Tables;
 use App\Models\Kursu;
+use App\Models\Materia;
 use Filament\Forms\Form;
+use App\Models\Kategoria;
+use App\Models\TipuKursu;
+use App\Models\FatinKursu;
 use Filament\Tables\Table;
 use Filament\Resources\Resource;
 use Filament\Tables\Actions\Action;
+use Illuminate\Support\Facades\Auth;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Select;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\DatePicker;
-use Illuminate\Database\Eloquent\Builder;
 use App\Filament\Resources\KursuResource\Pages;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use App\Filament\Resources\KursuResource\RelationManagers;
+use App\Filament\Resources\KursuResource\RelationManagers\PartisipantesRelationManager;
 
 class KursuResource extends Resource
 {
     protected static ?string $model = Kursu::class;
 
-     public static function getNavigationGroup(): ?string
+    public static function getNavigationGroup(): ?string
     {
         return 'Kursu';
     }
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-    protected static ?string $modelLabel = 'Rai Laran';
-    protected static ?string $pluralModelLabel = 'Rai Laran';
+    protected static ?string $modelLabel    = 'Kursu';
+    protected static ?string $pluralModelLabel = 'Kursus';
 
+    /* -------- FORM -------- */
     public static function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                TextInput::make('naran_kursu')
-                            ->label('Naran Kursu')
-                            ->required(),
+        return $form->schema([
+            /* 1️⃣  KATEGORI  */
+            Select::make('kategoria_id')
+                ->label('Kategoria')
+                ->options(Kategoria::orderBy('naran')->pluck('naran','id'))
+                ->reactive()
+                ->afterStateUpdated(fn ($set) => $set('tipu_kursu_id', null))
+                ->required(),
 
-                TextInput::make('tipu_kursu')
-                            ->label('Tipu Kursu')
-                            ->required(),
+            /* 2️⃣  TIPU KURSUS (terfilter) */
+            Select::make('tipu_kursu_id')
+                ->label('Tipu Kursu')
+                ->options(fn ($get) => TipuKursu::where('kategoria_id', $get('kategoria_id'))
+                    ->orderBy('naran')
+                    ->pluck('naran','id'))
+                ->reactive()
+                ->afterStateUpdated(fn ($set) => $set('materia_id', null))
+                ->required(),
 
-                TextInput::make('fatin_kursu')
-                            ->label('Fatin Kursu')
-                            ->required(),
+            /* 3️⃣  MATERIA (naran kursu) */
+            Select::make('materia_id')
+                ->label('Materia / Naran Kursu')
+                ->options(fn ($get) => Materia::where('kategoria_id', $get('kategoria_id'))
+                    ->where('tipu_kursu_id', $get('tipu_kursu_id'))
+                    ->orderBy('naran')
+                    ->pluck('naran','id'))
+                ->reactive()
+                ->required(),
 
-                DatePicker::make('data_hahu')
-                            ->label('Data Hahu')
-                            ->required(),
+            /* 🗓  TANGGAL */
+            DatePicker::make('data_hahu')->label('Data Hahu')->required(),
+            DatePicker::make('data_remata')->label('Data Remata')->required(),
 
-                DatePicker::make('data_remata')
-                            ->label('Data remata')
-                            ->required(),
+            /*  🌍  Fatin & Fundus  */
+            Select::make('fatin_kursu_id')
+                ->label('Fatin Kursu')
+                ->options(function ($get) {
+                    $kategoriaId = $get('kategoria_id');
+                    if (!$kategoriaId) {
+                        return []; // kosong saat kategori belum dipilih
+                    }
+                    return FatinKursu::where('kategoria_id', $kategoriaId)
+                        ->orderBy('naran')
+                        ->pluck('naran', 'id');
+                })
+                ->reactive()
+                ->required()
+                ->searchable(),
+            
+                Select::make('fundus_id')->label('Fundus')
+                ->relationship('fundu','naran')->required(),
 
-                TextInput::make('fundus')
-                            ->label('Fundus')
-                            ->required(),
-
-                TextInput::make('feto')
-                    ->label('Total Partisipante Feto')
-                    ->numeric()
-                    ->placeholder('0')
-                    ->minValue(0)
-                    ->reactive()
-                    ->debounce(500)
-                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
-                        $mane = $get('mane') ?? 0;
-                        $feto = $state ?? 0;
-
-                        $set('total', (int) $feto + (int) $mane);
-                    }),
-
-                TextInput::make('mane')
-                    ->label('Total Partisipante Feto')
-                    ->numeric()
-                    ->placeholder('0')
-                    ->minValue(0)
-                    ->reactive()
-                    ->debounce(500)
-                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
-                        $feto = $get('feto') ?? 0;
-                        $mane = $state ?? 0;
-
-                        $set('total', (int) $feto + (int) $mane);
-                    }),
-
-                TextInput::make('total')
-                    ->numeric()
-                    ->readOnly()
-                    ->default(0),
-
-                            
-            ]);
+            /* 👤  User pembuat  */
+            Hidden::make('user_id')->default(fn () => Auth::id())->dehydrated(),
+        ]);
     }
 
+    /* -------- TABLE -------- */
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                TextColumn::make('id')->label('No. ')->sortable()->searchable(),
-                TextColumn::make('naran_kursu')->label('Naran Kursu')->sortable()->searchable(),
-                TextColumn::make('tipu_kursu')->label('Tipu Kursu')->sortable()->searchable(),
-                TextColumn::make('fatin_kursu')->label('Fatin Kursu')->sortable()->searchable(),
-                TextColumn::make('data_hahu')->label('Data Hahu')->date('d-m-Y')->sortable()->searchable(),
-                TextColumn::make('data_remata')->label('Data Remata')->date('d-m-Y')->sortable()->searchable(),
-                TextColumn::make('fundus')->label('Fundus')->sortable()->searchable(),
-                TextColumn::make('feto')->label('Feto')->sortable()->searchable(),
-                TextColumn::make('mane')->label('Mane')->sortable()->searchable(),
-                TextColumn::make('total')->label('Total')->sortable()->searchable(),
+                TextColumn::make('id')->label('No.')->sortable(),
+                TextColumn::make('materia.naran')->label('Naran Kursu')->searchable()->sortable(),
+                TextColumn::make('kategoria.naran')->label('Kategoria')->sortable()->searchable(),
+                TextColumn::make('tipu.naran')->label('Tipu Kursu')->sortable()->searchable(),
+                TextColumn::make('fatin.naran')->label('Fatin Kursu')->sortable()->searchable(),
+                TextColumn::make('data_hahu')->label('Data Hahu')->date('d-m-Y')->sortable(),
+                TextColumn::make('data_remata')->label('Data Remata')->date('d-m-Y')->sortable(),
+                TextColumn::make('fundu.naran')->label('Fundus')->sortable()->searchable(),
             ])
+            ->actions([ Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make() ])
             ->headerActions([
-            Action::make('Export PDF')
-                ->label('Imprimir PDF')
-                ->icon('heroicon-o-arrow-down-tray')
-                ->url(route('kursu.report'))
-                ->openUrlInNewTab(),
-
-            Action::make('Export Excel')
-                ->label('Export Excel')
-                ->icon('heroicon-o-arrow-down-tray')
-                ->url(route('kursu.export'))
-                ->openUrlInNewTab(),
-            ])
-            ->filters([
-                //
-            ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Action::make('pdf')->label('Imprimir PDF')->icon('heroicon-o-arrow-down-tray')->openUrlInNewTab(),
+                Action::make('xls')->label('Export Excel')->icon('heroicon-o-arrow-down-tray')->openUrlInNewTab(),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                Tables\Actions\BulkActionGroup::make([ Tables\Actions\DeleteBulkAction::make() ]),
             ]);
     }
 
+    /* -------- RELATIONS -------- */
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [ PartisipantesRelationManager::class ];
     }
 
+    /* -------- ROUTES / PAGES -------- */
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListKursus::route('/'),
+            'index'  => Pages\ListKursu::route('/'),
             'create' => Pages\CreateKursu::route('/create'),
-            'edit' => Pages\EditKursu::route('/{record}/edit'),
+            'edit'   => Pages\EditKursu::route('/{record}/edit'),
         ];
     }
 }
