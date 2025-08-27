@@ -19,6 +19,11 @@ class UnidadeResource extends Resource
 {
     protected static ?string $model = Unidade::class;
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
     protected static ?string $navigationGroup = 'Polisia';
 
@@ -33,7 +38,7 @@ class UnidadeResource extends Resource
                     ->maxLength(10),
 
                 TextInput::make('naran')
-                    ->label('Tipu Kursu')
+                    ->label('Naran Unidades')
                     ->required()
                     ->maxLength(255),
             ]);
@@ -44,8 +49,9 @@ class UnidadeResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('kodigu')->label('Kódigu')->searchable()->sortable(),
-                TextColumn::make('naran')->label('Tipu Kursu')->searchable()->sortable(),
+                TextColumn::make('naran')->label('Unidades')->searchable()->sortable(),
             ])
+            ->emptyStateHeading('Dadus Mamuk')
             ->filters([
                 //
             ])

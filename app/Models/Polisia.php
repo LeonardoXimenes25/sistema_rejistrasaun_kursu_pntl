@@ -48,7 +48,7 @@ class Polisia extends Model
      */
     public function diviza(): BelongsTo
     {
-        return $this->belongsTo(Divisaun::class);
+        return $this->belongsTo(Divisaun::class, 'diviza_id');
     }
 
     /**

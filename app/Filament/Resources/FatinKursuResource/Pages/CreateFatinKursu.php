@@ -9,4 +9,9 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateFatinKursu extends CreateRecord
 {
     protected static string $resource = FatinKursuResource::class;
+
+       protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
 }

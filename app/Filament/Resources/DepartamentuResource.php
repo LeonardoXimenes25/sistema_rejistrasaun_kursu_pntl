@@ -19,6 +19,11 @@ class DepartamentuResource extends Resource
 {
     protected static ?string $model = Departamentu::class;
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
     protected static ?string $navigationGroup = 'Polisia';
 
@@ -46,6 +51,7 @@ class DepartamentuResource extends Resource
                 TextColumn::make('kodigu')->label('Kódigu')->searchable()->sortable(),
                 TextColumn::make('naran')->label('Departamentu')->searchable()->sortable(),
             ])
+            ->emptyStateHeading('Dadus Mamuk')
             ->filters([
                 //
             ])

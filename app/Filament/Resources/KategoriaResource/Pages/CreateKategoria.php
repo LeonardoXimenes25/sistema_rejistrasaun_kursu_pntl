@@ -9,4 +9,9 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateKategoria extends CreateRecord
 {
     protected static string $resource = KategoriaResource::class;
+
+       protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
 }

@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\TipuKursu;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class TipuKursuSeeder extends Seeder
 {
@@ -13,23 +12,25 @@ class TipuKursuSeeder extends Seeder
      */
     public function run(): void
     {
-        TipuKursu::create(
+        // Ambil satu ID dari tabel kategorias (pastikan tabel ini sudah ada datanya)
+        $kategoriId = DB::table('kategorias')->first()?->id ?? 1;
+
+        DB::table('tipu_kursu')->insert([
             [
-                'kodigu'=>'FT001',
-                'naran'=>'Investigasaun',
+                'kodigu' => 'TK001',
+                'naran' => 'Kursu Informátika',
+                'kategoria_id' => $kategoriId,
             ],
-            );
-        TipuKursu::create(
             [
-                'kodigu'=>'FT002',
-                'naran'=>'Administrasaun',
+                'kodigu' => 'TK002',
+                'naran' => 'Kursu Língua Inglesa',
+                'kategoria_id' => $kategoriId,
             ],
-            );
-        TipuKursu::create(
             [
-                'kodigu'=>'FT003',
-                'naran'=>'Ordem Publika',
+                'kodigu' => 'TK003',
+                'naran' => 'Kursu Lideransa',
+                'kategoria_id' => $kategoriId,
             ],
-            );
+        ]);
     }
 }

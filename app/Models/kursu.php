@@ -60,7 +60,7 @@ class Kursu extends Model
 
     public function partisipantes(): HasMany
     {
-        return $this->hasMany(Partisipante::class);
+        return $this->hasMany(Partisipante::class, 'kursu_id');
     }
 
     public function partisipanteMane(): HasMany

@@ -2,31 +2,12 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Widgets\DualGenderChart;
-use App\Filament\Widgets\StatistikKursuWidget;
-use Filament\Pages\Dashboard as BaseDashboard;
-use App\Filament\Widgets\StatistikGenderKursuChart;
-use App\Filament\Widgets\StatistikGenderKursuRaiLiurChart;
+use Filament\Pages\Page;
 
-class Dashboard extends BaseDashboard
+class Dashboard extends Page
 {
-    protected static ?string $navigationIcon = null;
-
-    // Widget kecil (header): tampil di atas seperti ringkasan
-    public function getHeaderWidgets(): array
-    {
-        return [
-
-        ];
-    }
-
-    // Widget utama: tampil di bagian utama halaman dashboard
-    public function getWidgets(): array
-    {
-        return [
-            
-        ];
-    }
-    
-    
+    protected static ?string $navigationIcon = 'heroicon-o-home'; // wajib, ini icon sidebar
+    protected static ?string $navigationLabel = 'Dashboard';       // nama di sidebar
+    protected static ?int $navigationSort = 1;                     // urutan di sidebar
+    protected static string $view = 'filament.pages.dashboard';    // path view blade
 }

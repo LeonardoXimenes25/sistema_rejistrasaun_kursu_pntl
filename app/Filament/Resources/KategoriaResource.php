@@ -20,7 +20,13 @@ class KategoriaResource extends Resource
 {
     protected static ?string $model = Kategoria::class;
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationGroup  = 'Master Data';
 
     public static function form(Form $form): Form
     {
@@ -50,6 +56,7 @@ class KategoriaResource extends Resource
                 TextColumn::make('kodigu')->label('Kodigu')->searchable()->sortable(),
                 TextColumn::make('naran')->label('Naran')->searchable(),
             ])
+            ->emptyStateHeading('Dadus Mamuk')
             ->filters([
                 //
             ])

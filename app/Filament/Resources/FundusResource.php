@@ -18,6 +18,11 @@ class FundusResource extends Resource
 {
     protected static ?string $model = Fundus::class;
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     protected static ?string $navigationIcon = 'heroicon-o-building-office';
     protected static ?string $navigationGroup = 'Master Data';
     protected static ?string $modelLabel = 'Fundus';
@@ -48,6 +53,7 @@ class FundusResource extends Resource
                 TextColumn::make('kodigu')->label('Kódigu')->sortable()->searchable(),
                 TextColumn::make('naran')->label('Naran Fundus')->sortable()->searchable(),
             ])
+            ->emptyStateHeading('Dadus Mamuk')
             ->filters([
                 //
             ])

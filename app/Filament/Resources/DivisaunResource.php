@@ -19,8 +19,15 @@ class DivisaunResource extends Resource
 {
     protected static ?string $model = Divisaun::class;
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-     protected static ?string $navigationGroup = 'Polisia';
+    protected static ?string $navigationGroup = 'Polisia';
+     protected static ?string $modelLabel       = 'Divisas';
+    protected static ?string $pluralModelLabel = 'Divisas';
 
     public static function form(Form $form): Form
     {
@@ -33,7 +40,7 @@ class DivisaunResource extends Resource
                     ->maxLength(50),
 
                 TextInput::make('naran')
-                    ->label('Naran Fundus')
+                    ->label('Naran Divizas')
                     ->required()
                     ->maxLength(255),
             ]);
@@ -44,8 +51,9 @@ class DivisaunResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('kodigu')->label('Kódigu')->searchable()->sortable(),
-                TextColumn::make('naran')->label('Tipu Kursu')->searchable()->sortable(),
+                TextColumn::make('naran')->label('Divizas')->searchable()->sortable(),
             ])
+            ->emptyStateHeading('Dadus Mamuk')
             ->filters([
                 //
             ])

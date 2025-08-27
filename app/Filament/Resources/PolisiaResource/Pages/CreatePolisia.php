@@ -9,4 +9,9 @@ use Filament\Resources\Pages\CreateRecord;
 class CreatePolisia extends CreateRecord
 {
     protected static string $resource = PolisiaResource::class;
+
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
 }

@@ -20,6 +20,11 @@ class FatinKursuResource extends Resource
 {
     protected static ?string $model = FatinKursu::class;
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     protected static ?string $navigationGroup = 'Master Data';
     protected static ?string $navigationIcon  = 'heroicon-o-map';
 
@@ -34,7 +39,7 @@ class FatinKursuResource extends Resource
                 ->maxLength(50),
 
             TextInput::make('naran')
-                ->label('Naran Fatin')
+                ->label('Naran Fatin Kursus')
                 ->required()
                 ->maxLength(255),
 
@@ -54,6 +59,7 @@ class FatinKursuResource extends Resource
                 TextColumn::make('naran')->label('Naran Fatin')->sortable()->searchable(),
                 TextColumn::make('kategoria.naran')->label('Kategoria')->sortable()->searchable(),
         ])
+        ->emptyStateHeading('Dadus Mamuk')
         ->actions([ Tables\Actions\EditAction::make() ])
         ->bulkActions([ Tables\Actions\DeleteBulkAction::make() ]);
     }

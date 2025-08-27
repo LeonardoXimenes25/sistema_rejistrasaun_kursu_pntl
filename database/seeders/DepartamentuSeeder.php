@@ -6,7 +6,7 @@ use App\Models\Departamentu;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
-class DeparmentuSeeder extends Seeder
+class DepartamentuSeeder extends Seeder
 {
     /**
      * Run the database seeds.

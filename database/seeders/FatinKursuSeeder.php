@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\FatinKursu;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class FatinKursuSeeder extends Seeder
 {
@@ -13,20 +14,25 @@ class FatinKursuSeeder extends Seeder
      */
     public function run(): void
     {
-        FatinKursu::create(
-            [
-                'kodigu'=>'FT001',
-                'naran'=>'Investigasaun',
-                'kategoria_id' => 1,
-            ]
-            );
+        // Contoh ID dari kategori (pastikan ada di tabel kategorias)
+        $kategoriId = DB::table('kategorias')->first()?->id ?? 1;
 
-        FatinKursu::create(
+        DB::table('fatin_kursu')->insert([
             [
-                'kodigu'=>'FT002',
-                'naran'=>'Administrasaun',
-                'kategoria_id' => 1,
-            ]
-            );
+                'kodigu' => 'FK001',
+                'naran' => 'Lab Komputer',
+                'kategoria_id' => $kategoriId,
+            ],
+            [
+                'kodigu' => 'FK002',
+                'naran' => 'Ruang Multimedia',
+                'kategoria_id' => $kategoriId,
+            ],
+            [
+                'kodigu' => 'FK003',
+                'naran' => 'Kelas Teori',
+                'kategoria_id' => $kategoriId,
+            ],
+        ]);
     }
 }

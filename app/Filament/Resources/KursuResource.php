@@ -20,19 +20,22 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\DatePicker;
 use App\Filament\Resources\KursuResource\Pages;
 use App\Filament\Resources\KursuResource\RelationManagers\PartisipantesRelationManager;
+use Filament\Tables\Filters\SelectFilter;
 
 class KursuResource extends Resource
 {
     protected static ?string $model = Kursu::class;
 
-    public static function getNavigationGroup(): ?string
+    public static function getNavigationBadge(): ?string
     {
-        return 'Kursu';
+        return static::getModel()::count();
     }
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
     protected static ?string $modelLabel    = 'Kursu';
     protected static ?string $pluralModelLabel = 'Kursus';
+    protected static ?string $navigationGroup  = 'Master Data';
+    
 
     /* -------- FORM -------- */
     public static function form(Form $form): Form
@@ -55,20 +58,15 @@ class KursuResource extends Resource
                 ->reactive()
                 ->afterStateUpdated(fn ($set) => $set('materia_id', null))
                 ->required(),
-
             /* 3️⃣  MATERIA (naran kursu) */
+
             Select::make('materia_id')
-                ->label('Materia / Naran Kursu')
+                ->label('Naran Kursu')
                 ->options(fn ($get) => Materia::where('kategoria_id', $get('kategoria_id'))
-                    ->where('tipu_kursu_id', $get('tipu_kursu_id'))
                     ->orderBy('naran')
                     ->pluck('naran','id'))
                 ->reactive()
                 ->required(),
-
-            /* 🗓  TANGGAL */
-            DatePicker::make('data_hahu')->label('Data Hahu')->required(),
-            DatePicker::make('data_remata')->label('Data Remata')->required(),
 
             /*  🌍  Fatin & Fundus  */
             Select::make('fatin_kursu_id')
@@ -89,6 +87,10 @@ class KursuResource extends Resource
                 Select::make('fundus_id')->label('Fundus')
                 ->relationship('fundu','naran')->required(),
 
+                  /* 🗓  TANGGAL */
+            DatePicker::make('data_hahu')->label('Data Hahu')->required(),
+            DatePicker::make('data_remata')->label('Data Remata')->required(),
+
             /* 👤  User pembuat  */
             Hidden::make('user_id')->default(fn () => Auth::id())->dehydrated(),
         ]);
@@ -104,15 +106,24 @@ class KursuResource extends Resource
                 TextColumn::make('kategoria.naran')->label('Kategoria')->sortable()->searchable(),
                 TextColumn::make('tipu.naran')->label('Tipu Kursu')->sortable()->searchable(),
                 TextColumn::make('fatin.naran')->label('Fatin Kursu')->sortable()->searchable(),
+                TextColumn::make('fundu.naran')->label('Fundus')->sortable()->searchable(),
                 TextColumn::make('data_hahu')->label('Data Hahu')->date('d-m-Y')->sortable(),
                 TextColumn::make('data_remata')->label('Data Remata')->date('d-m-Y')->sortable(),
-                TextColumn::make('fundu.naran')->label('Fundus')->sortable()->searchable(),
             ])
-            ->actions([ Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make() ])
-            ->headerActions([
-                Action::make('pdf')->label('Imprimir PDF')->icon('heroicon-o-arrow-down-tray')->openUrlInNewTab(),
-                Action::make('xls')->label('Export Excel')->icon('heroicon-o-arrow-down-tray')->openUrlInNewTab(),
+            ->filters([
+                SelectFilter::make('kategoria_id')
+                    ->relationship('kategoria', 'naran')->label('Kategoria'),
+
+                SelectFilter::make('tipu_kursu_id')
+                    ->relationship('tipu', 'naran')->label('Tipu Kursu')
+
             ])
+            
+            ->emptyStateHeading('Dadus Mamuk')
+            ->actions([ 
+                Tables\Actions\EditAction::make(), 
+                Tables\Actions\DeleteAction::make() 
+                ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([ Tables\Actions\DeleteBulkAction::make() ]),
             ]);

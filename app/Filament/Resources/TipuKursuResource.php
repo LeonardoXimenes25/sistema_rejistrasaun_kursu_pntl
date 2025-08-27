@@ -19,6 +19,11 @@ class TipuKursuResource extends Resource
 {
     protected static ?string $model = TipuKursu::class;
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return 'Master Data';
@@ -60,6 +65,7 @@ class TipuKursuResource extends Resource
                 TextColumn::make('naran')->label('Tipu Kursu')->searchable()->sortable(),
                 TextColumn::make('kategoria.naran')->label('Kategoria')->searchable()->sortable(),
             ])
+            ->emptyStateHeading('Dadus Mamuk')
             ->filters([
                 //
             ])

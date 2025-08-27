@@ -9,4 +9,9 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateTipuKursu extends CreateRecord
 {
     protected static string $resource = TipuKursuResource::class;
+
+       protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
 }

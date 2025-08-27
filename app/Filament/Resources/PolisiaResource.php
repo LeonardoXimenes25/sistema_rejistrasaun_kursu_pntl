@@ -15,12 +15,19 @@ use Illuminate\Database\Eloquent\Builder;
 use App\Filament\Resources\PolisiaResource\Pages;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\PolisiaResource\RelationManagers;
+use Filament\Tables\Filters\SelectFilter;
 
 class PolisiaResource extends Resource
 {
     protected static ?string $model = Polisia::class;
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationGroup = 'Polisia';
 
     public static function form(Form $form): Form
     {
@@ -79,8 +86,12 @@ class PolisiaResource extends Resource
                 TextColumn::make('departamentu.naran')->label('Departamentu')->sortable(),
                 TextColumn::make('diviza.naran')->label('Divizaun')->sortable(),
             ])
+            ->emptyStateHeading('Dadus Mamuk')
             ->filters([
-                //
+                 SelectFilter::make('sexu')->options([
+                    'M' => 'Mane',
+                    'F' => 'Feto',
+                ])->label('Sexu'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

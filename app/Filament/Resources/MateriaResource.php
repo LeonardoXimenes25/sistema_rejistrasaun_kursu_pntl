@@ -22,8 +22,13 @@ class MateriaResource extends Resource
     protected static ?string $model            = Materia::class;
     protected static ?string $navigationIcon   = 'heroicon-o-book-open';
     protected static ?string $navigationGroup  = 'Master Data';
-    protected static ?string $modelLabel       = 'Materia';
-    protected static ?string $pluralModelLabel = 'Materias';
+    protected static ?string $modelLabel       = 'Naran Kursus';
+    protected static ?string $pluralModelLabel = 'Naran Kursus';
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
 
     /* ---------- FORM ---------- */
     public static function form(Form $form): Form
@@ -36,7 +41,7 @@ class MateriaResource extends Resource
                 ->maxLength(50),
 
             TextInput::make('naran')
-                ->label('Naran Materia')
+                ->label('Naran Kursus')
                 ->required()
                 ->maxLength(255),
 
@@ -64,10 +69,11 @@ class MateriaResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('kodigu')->label('Kodigu')->searchable()->sortable(),
-                TextColumn::make('naran')->label('Naran Materia')->searchable()->sortable(),
+                TextColumn::make('naran')->label('Naran Kursu')->searchable()->sortable(),
                 TextColumn::make('kategoria.naran')->label('Kategoria')->sortable()->searchable(),
                 TextColumn::make('tipu.naran')->label('Tipu Kursu')->sortable()->searchable(),
             ])
+            ->emptyStateHeading('Dadus Mamuk')
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),

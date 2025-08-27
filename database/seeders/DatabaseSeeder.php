@@ -19,12 +19,13 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             KategoriaSeeder::class,
-            DeparmentuSeeder::class,
+            DepartamentuSeeder::class,
             DivisaunSeeder::class,
             FundusSeeder::class,
             UnidadeSeeder::class,
-            // FatinKursuSeeder::class,
-            // TipuKursuSeeder::class,
+            FatinKursuSeeder::class,
+            TipuKursuSeeder::class,
+            MateriaSeeder::class,
         ]);
     }
 }
